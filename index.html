@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs 性別平權 - 第一關</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #87CEEB 60%, #6B8C42 60%);
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 100;
+        }
+        
+        .game-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.7);
+        }
+        
+        .score-container {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .village {
+            position: absolute;
+            top: 80px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 80px);
+        }
+        
+        .hut {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .hut:hover {
+            transform: scale(1.1);
+        }
+        
+        .hut-1 {
+            top: 30%;
+            left: 15%;
+        }
+        
+        .hut-2 {
+            top: 40%;
+            left: 35%;
+        }
+        
+        .hut-3 {
+            top: 25%;
+            left: 55%;
+        }
+        
+        .hut-4 {
+            top: 35%;
+            left: 75%;
+        }
+        
+        .hut-5 {
+            top: 60%;
+            left: 20%;
+        }
+        
+        .hut-6 {
+            top: 55%;
+            left: 45%;
+        }
+        
+        .hut-7 {
+            top: 65%;
+            left: 65%;
+        }
+        
+        .hut-8 {
+            top: 50%;
+            left: 85%;
+        }
+        
+        .hut-9 {
+            top: 70%;
+            left: 35%;
+        }
+        
+        .hut-10 {
+            top: 75%;
+            left: 80%;
+        }
+        
+        .hut-roof {
+            width: 0;
+            height: 0;
+            border-left: 40px solid transparent;
+            border-right: 40px solid transparent;
+            border-bottom: 30px solid #8B4513;
+            position: absolute;
+            top: 0;
+        }
+        
+        .hut-body {
+            width: 70px;
+            height: 50px;
+            background-color: #DEB887;
+            position: absolute;
+            top: 30px;
+            left: 5px;
+            border-radius: 5px;
+        }
+        
+        .hut-door {
+            width: 20px;
+            height: 30px;
+            background-color: #8B4513;
+            position: absolute;
+            bottom: 0;
+            left: 25px;
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .question-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            width: 80%;
+            max-width: 600px;
+            display: none;
+            z-index: 200;
+        }
+        
+        .question-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .option {
+            padding: 12px 20px;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .result-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            display: none;
+            z-index: 200;
+        }
+        
+        .result-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .result-score {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #495057;
+        }
+        
+        .result-message {
+            font-size: 20px;
+            margin-bottom: 30px;
+            color: #6c757d;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219955;
+        }
+        
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 150;
+        }
+        
+        .hut-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="game-title">SDGs 性別平權</div>
+        <div class="score-container">
+            <div class="score">答對題數: <span id="correctCount">0</span>/10</div>
+        </div>
+    </header>
+    
+    <div class="village">
+        <!-- 茅草屋 -->
+        <div class="hut hut-1" data-id="1">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">1</div>
+        </div>
+        
+        <div class="hut hut-2" data-id="2">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">2</div>
+        </div>
+        
+        <div class="hut hut-3" data-id="3">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">3</div>
+        </div>
+        
+        <div class="hut hut-4" data-id="4">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">4</div>
+        </div>
+        
+        <div class="hut hut-5" data-id="5">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">5</div>
+        </div>
+        
+        <div class="hut hut-6" data-id="6">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">6</div>
+        </div>
+        
+        <div class="hut hut-7" data-id="7">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">7</div>
+        </div>
+        
+        <div class="hut hut-8" data-id="8">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">8</div>
+        </div>
+        
+        <div class="hut hut-9" data-id="9">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">9</div>
+        </div>
+        
+        <div class="hut hut-10" data-id="10">
+            <div class="hut-roof"></div>
+            <div class="hut-body"></div>
+            <div class="hut-door"></div>
+            <div class="hut-number">10</div>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="question-modal" id="questionModal">
+        <div class="question-title" id="questionText"></div>
+        <div class="options" id="optionsContainer"></div>
+    </div>
+    
+    <div class="result-modal" id="resultModal">
+        <h2 class="result-title" id="resultTitle"></h2>
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-message" id="resultMessage"></div>
+        <button class="btn" id="resultButton"></button>
+    </div>
+
+    <script>
+        // 性別平權題庫
+        const questions = [
+            {
+                question: "下列哪一項是實現性別平權的重要措施？",
+                options: [
+                    "確保男女同工同酬",
+                    "限制女性只能從事特定職業",
+                    "鼓勵男性不參與家務勞動",
+                    "優先錄用男性員工"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "性別平等對社會發展的主要益處是什麼？",
+                options: [
+                    "促進經濟增長和社會穩定",
+                    "強化性別刻板印象",
+                    "增加性別間的競爭",
+                    "減少女性受教育機會"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "下列哪項是性別歧視的表現？",
+                options: [
+                    "因性別而拒絕聘用合格求職者",
+                    "提供平等的晉升機會",
+                    "鼓勵多元性別參與決策",
+                    "提供性別平等教育"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "如何促進職場性別平等？",
+                options: [
+                    "實施彈性工作制度，支持家庭責任",
+                    "只提供男性進修機會",
+                    "設定性別配額限制女性晉升",
+                    "優先考慮男性擔任領導職位"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "性別平權教育的目的是什麼？",
+                options: [
+                    "消除性別刻板印象和偏見",
+                    "強化傳統性別角色",
+                    "限制特定性別的發展",
+                    "增加性別間的對立"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "下列哪項措施有助於防止性騷擾？",
+                options: [
+                    "建立明確的申訴機制和處理程序",
+                    "忽略性騷擾投訴",
+                    "責備受害者",
+                    "不對員工進行性騷擾防治教育"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "為什麼需要促進女性參與政治？",
+                options: [
+                    "確保政策反映全體社會需求",
+                    "減少男性政治代表",
+                    "強化單一性別觀點",
+                    "限制政治決策多樣性"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "下列哪項是促進性別平等的家庭政策？",
+                options: [
+                    "提供育嬰假給父母雙方",
+                    "只允許女性請育嬰假",
+                    "不承認男性育兒角色",
+                    "鼓勵女性承擔所有家務"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "如何支持性別少數群體的權利？",
+                options: [
+                    "制定反歧視法律和政策",
+                    "忽視性別少數群體的存在",
+                    "強化二元性別觀念",
+                    "限制性別少數群體的表達"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "實現性別平權的關鍵是什麼？",
+                options: [
+                    "改變社會文化和態度",
+                    "維持傳統性別分工",
+                    "強化性別差異",
+                    "限制性別流動性"
+                ],
+                correctIndex: 0
+            }
+        ];
+        
+        // 遊戲狀態
+        let correctCount = 0;
+        let answeredQuestions = new Set();
+        let currentQuestionIndex = -1;
+        
+        // DOM 元素
+        const correctCountElement = document.getElementById('correctCount');
+        const huts = document.querySelectorAll('.hut');
+        const overlay = document.getElementById('overlay');
+        const questionModal = document.getElementById('questionModal');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const resultModal = document.getElementById('resultModal');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultScore = document.getElementById('resultScore');
+        const resultMessage = document.getElementById('resultMessage');
+        const resultButton = document.getElementById('resultButton');
+        
+        // 初始化遊戲
+        function initGame() {
+            correctCount = 0;
+            answeredQuestions.clear();
+            correctCountElement.textContent = correctCount;
+            
+            // 重置茅草屋狀態
+            huts.forEach(hut => {
+                hut.style.opacity = '1';
+                hut.style.pointerEvents = 'auto';
+            });
+            
+            // 隱藏模態框
+            questionModal.style.display = 'none';
+            resultModal.style.display = 'none';
+            overlay.style.display = 'none';
+        }
+        
+        // 點擊茅草屋事件
+        huts.forEach(hut => {
+            hut.addEventListener('click', function() {
+                const questionId = parseInt(this.getAttribute('data-id')) - 1;
+                
+                if (!answeredQuestions.has(questionId)) {
+                    showQuestion(questionId);
+                }
+            });
+        });
+        
+        // 顯示問題
+        function showQuestion(questionIndex) {
+            currentQuestionIndex = questionIndex;
+            const question = questions[questionIndex];
+            
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.textContent = option;
+                optionElement.addEventListener('click', () => checkAnswer(index));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            questionModal.style.display = 'block';
+            overlay.style.display = 'block';
+        }
+        
+        // 檢查答案
+        function checkAnswer(selectedIndex) {
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            // 禁用所有選項
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // 標記正確和錯誤答案
+            options[question.correctIndex].classList.add('correct');
+            if (selectedIndex !== question.correctIndex) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+            
+            // 更新分數
+            if (selectedIndex === question.correctIndex) {
+                correctCount++;
+                correctCountElement.textContent = correctCount;
+            }
+            
+            // 標記已回答的問題
+            answeredQuestions.add(currentQuestionIndex);
+            
+            // 更新茅草屋狀態
+            const hut = document.querySelector(`.hut-${currentQuestionIndex + 1}`);
+            hut.style.opacity = '0.5';
+            hut.style.pointerEvents = 'none';
+            
+            // 延遲後關閉問題模態框
+            setTimeout(() => {
+                questionModal.style.display = 'none';
+                overlay.style.display = 'none';
+                
+                // 檢查是否已回答所有問題
+                if (answeredQuestions.size >= questions.length) {
+                    showResult();
+                }
+            }, 2000);
+        }
+        
+        // 顯示結果
+        function showResult() {
+            resultScore.textContent = `答對題數: ${correctCount}/${questions.length}`;
+            
+            if (correctCount >= 8) {
+                resultTitle.textContent = "恭喜過關！";
+                resultMessage.textContent = "你對性別平權有很好的理解，可以前往下一關了！";
+                resultButton.textContent = "前往下一關";
+                resultButton.className = "btn btn-success";
+                resultButton.onclick = function() {
+                    window.location.href = "level2.html";
+                };
+            } else {
+                resultTitle.textContent = "再接再厲";
+                resultMessage.textContent = "請繼續學習性別平權知識，再試一次！";
+                resultButton.textContent = "重新挑戰";
+                resultButton.className = "btn btn-primary";
+                resultButton.onclick = initGame;
+            }
+            
+            resultModal.style.display = 'block';
+            overlay.style.display = 'block';
+        }
+        
+        // 初始化遊戲
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
